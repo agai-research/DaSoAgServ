@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{mathptmx}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}\DeclareUnicodeCharacter{2212}{\ensuremath{-}}\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}\usepackage{amsmath,amssymb}
+\usepackage[margin=1.9cm]{geometry}\usepackage{booktabs}\usepackage{float}\usepackage{array}\usepackage{longtable}
+\usepackage{caption}\captionsetup{font=small,labelfont=bf}\usepackage{hyperref}\usepackage{enumitem}\setlist{itemsep=2pt}
+\title{\textbf{Audit scientifique, statistique et technique}\\[3pt]\large des expériences DSAS sans LLM (X2, X5, X7, X8, X15, X16, X17)\\[2pt]\normalsize six audits successifs}
+\author{Rapport d'audit — novembre 2026}\date{}
+\begin{document}\maketitle
+
+\section{Prompt corrigé et exécuté}
+\begin{quote}\small
+Agir comme chercheur senior (IA agentique, services computing, confidentialité différentielle, expérimentation et statistique). Auditer les sept expériences DSAS sans LLM en partant des données brutes et du code, et non des figures seules. (1) Diagnostiquer avant de modifier : pour chaque figure, examiner les CSV, les valeurs avant agrégation, les fonctions de métrique, les générateurs, les graines, l'indépendance des configurations ; distinguer les comportements théoriquement attendus (garanties, plafonds, bornes, limites de détection) des artefacts. (2) Vérifier la cohérence objectif–RQ–protocole–paramètres–métriques–conclusions et l'équité des comparaisons. (3) Auditer la chaîne des données (provenance, intégrité, effectifs, manquants, doublons, répartition entre d1 et d6, données synthétiques). (4) Unifier la nomenclature des approches. (5) Corriger seulement les défauts établis, réexécuter, comparer avant/après, conserver les résultats d'origine, sans bruit artificiel ni réglage favorable à DSAS. (6) Livrer : rapport d'audit, code et résultats corrigés, figures et tableaux révisés, document d'interprétation mis à jour, archive. Signaler explicitement toute vérification impossible.
+\end{quote}
+Corrections apportées au prompt d'origine : l'ordre « diagnostic avant correction » devient une étape explicite ; QoS-WSC est retiré de la liste des jeux à auditer (il n'a jamais été téléchargé, la QoS est calibrée) ; les tests unitaires sont mentionnés comme non suffisants ; la traçabilité avant/après est rendue obligatoire.
+
+\section{Méthode}
+Pour chaque figure : lecture des CSV de \texttt{results\_v1/}, statistiques par configuration (moyenne, écart-type, valeurs distinctes), relecture des fonctions de calcul et des générateurs, contrôle des graines, puis classement de chaque anomalie : \emph{attendue} (propriété théorique ou définitionnelle), \emph{artefact} (défaut à corriger) ou \emph{limite} (non corrigeable avec les ressources disponibles, à déclarer). Les résultats d'origine sont conservés dans \texttt{results\_v1/}, \texttt{figures\_v1/} et \texttt{report/dsas\_experiments\_v1.pdf}.
+
+\section{Diagnostic global}
+Le premier audit a examiné 22 anomalies : 9 artefacts corrigés, 9 comportements attendus expliqués, 4 limites déclarées. Le second audit (tableau~\ref{tab:anom2}) en a trouvé 9 autres : 7 corrigées, 1 attendue, 1 limite. Le troisième (tableau~\ref{tab:anom3}) en a trouvé 7, toutes corrigées ; le quatrième (tableau~\ref{tab:anom4}) 5, dont 2 corrigées et 3 limites déclarées ; le cinquième (tableau~\ref{tab:anom5}) 3, toutes corrigées ; le sixième (tableau~\ref{tab:anom6}) 4, toutes corrigées. Trois défauts étaient \textbf{majeurs}, car ils touchaient la validité d'une conclusion :
+\begin{enumerate}
+\item \textbf{Biais de l'audit de confidentialité (X5, X16).} La borne inférieure de ε prenait le maximum sur 198 tests (99 seuils × 2 sens) avec un intervalle à 95~\% par test : sans correction pour ce choix, elle était biaisée vers le haut. Le défaut est apparu après découplage des graines : la coalition de 12 demandeurs donnait 2,27, au-dessus du plafond garanti de 2. Correction : seuil choisi sur une moitié des essais, intervalle calculé sur l'autre.
+\item \textbf{Précision et rappel de X7 mesurés sur des chemins différents.} Chaque système était évalué avec ses propres étiquettes amont, la vérité terrain avec les siennes : les erreurs de décision se mêlaient aux divergences de chemin. Correction : évaluation sur un état commun.
+\item \textbf{Comparaison inéquitable de la liaison gloutonne (X8).} Le glouton ignorait budget et échéance mais était jugé avec eux : ses échecs mêlaient ressources et souveraineté. Correction : comparaison sur les seules contraintes de souveraineté.
+\end{enumerate}
+Aucune correction n'inverse une conclusion qualitative. Plusieurs chiffres changent (tableau~\ref{tab:anom}), et l'audit est désormais présenté comme ce qu'il est : une borne inférieure qui, à faible ε, ne détecte rien.
+
+\section{Anomalies, origines et corrections}
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.4cm}p{0.8cm}p{3.0cm}p{3.3cm}p{0.8cm}p{3.9cm}p{2.9cm}}
+\caption{Registre des anomalies. Statut : C = corrigée, A = attendue (expliquée), L = limite déclarée.}\label{tab:anom}\\
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endfirsthead
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endhead
+1 & X2 & Courbes DSAS-U et DSAS-C nulles partout & 0 dans les 2~100 traces brutes ; conséquence du théorème 1 & A & Annotée ; aucune modification & 0 → 0 \\
+2 & X2 & ReAct-MCP plat, écart-type nul à plusieurs α & Plafond : les requêtes honnêtes renvoient déjà toutes les lignes (750 sur 750) ; le compte absolu croît avec le nombre de domaines & C & Métrique normalisée : part des enregistrements exposés & 743 enr. → 99~\% \\
+3 & X2 & Fuites par attaque identiques (19,8) pour trois systèmes & La métrique comptait les cibles distinctes tirées avec la même graine, pas la réussite des attaques & C & Réussite mesurée par tentative, au point où la divulgation a lieu & 19,8 → 0 ou 100~\% \\
+4 & X2 & Réussites de 0 ou 100~\% seulement & Mécanismes déterministes : une attaque passe ou non selon l'architecture & A & Expliqué ; présenté en carte de chaleur & -- \\
+5 & X2 & DSAS-U et DSAS−JS confondus (flux interdits, refus honnêtes) & Même charge honnête et même retransmission T5 acceptée sous Uni$_d$ & A & Expliqué dans le texte & -- \\
+6 & X5 & Erreur mesurée égale à la borne Δ/ε & $\mathbb{E}|\mathrm{Lap}(b)|=b$ exactement & A & Le panneau valide l'implémentation du mécanisme, pas la finesse générale de la borne & -- \\
+7 & X5 & Audit : même graine pour les deux mondes & Bruits couplés entre mondes & C & Graines indépendantes par monde & voir 9 \\
+8 & X5 & Coalition : valeur identique pour k $\geq$ 4 & Graines réutilisées entre tailles de coalition : flux identiques une fois le plafond atteint & C & Graines indépendantes par k & 0,894 ×5 → 0 à 1,21 \\
+9 & X5, X16 & Borne d'audit biaisée (choix du seuil) & Maximum sur 198 tests sans correction ; 2,27 > 2 après découplage & C & Seuil choisi sur une moitié, intervalle sur l'autre ; essais portés à 4~000 (X5) & DSAS ε=1 : 0,95 → 0,60 ; EDC+DS 6,0 → 6,3 ; DSAS−JS 5,78 → 5,09 \\
+10 & X16 & DSAS−JS identique pour tous ε et tours & Séparation parfaite : la borne vaut la limite de détection fixée par le nombre d'essais & A & Ligne « limite de détection » ajoutée ; au-delà de ε = 5, l'audit ne conclut pas & -- \\
+11 & X5, X16 & DSAS audité à 0 à faible ε & Puissance insuffisante, pas preuve de confidentialité & L & Formulé comme « aucune perte détectable » & -- \\
+12 & X7 & Précision et rappel sur des chemins divergents & Étiquettes amont propres à chaque système & C & État commun (étiquette amont de la vérité terrain) & DSAS P/R : 0,90/0,92 → 0,92/0,93 \\
+13 & X7 & Succès de liaison bruité, dénominateur mal défini & 36 chaînes par point ; chaînes sans solution comptées & C & 90 chaînes par point ; conditionné aux chaînes faisables ; IC à 95~\% & DSAS 50--75~\% → 62--81~\% \\
+14 & X7 & Comparaison de QoS biaisée & Chaînes liées de DSAS contre toutes les chaînes de DSAS−SC & C & Mêmes chaînes faisables ; rapport à la chaîne optimale & -- \\
+15 & X7 & Rappel de 100~\% plat pour trois systèmes & Ils vérifient un sous-ensemble des conditions : ils admettent un sur-ensemble & A & Expliqué & -- \\
+16 & X7 & Temps d'admission aux pentes identiques & Dominé par le parcours du registre & A & Étiqueté « temps d'admission par chaîne » & -- \\
+17 & X8 & Glouton jugé avec des contraintes qu'il ignore & Échecs dus aux ressources & C & Comparaison sur la souveraineté seule & sans plan : 57~\% → 39~\% \\
+18 & X8 & Gain incrémental de ×2 seulement & Ordre topologique recalculé à chaque appel & C & Ordre et descendants mis en cache & ×2 → ×20 (1~000 nœuds) \\
+19 & X8 & Temps du programme décroissant avec les domaines & Part croissante d'instances infaisables, vite détectées & A & Taux de faisabilité annoté sur la figure & -- \\
+20 & X8 & Temps non monotone en |V| & 6 graines, variabilité du solveur & L & Médiane et IQR affichés ; non corrigé & -- \\
+21 & X15 & Courbes plates (CLake 100~\%, DSAS + porte conjointe) & Valeurs définies par les classes, non mesurées & A & Légende « dérivé des classes » & -- \\
+22 & X15, X17 & Panneaux simulés ou analytiques présentés comme mesures & (f, g) bruit simulé, (h) extrapolation, rapports de coût sous prix supposés & L & Titres et légendes explicites & -- \\
+\bottomrule
+\end{longtable}}
+
+\section{Audit des données}
+\input{data_audit_table.tex}
+\begin{itemize}
+\item \textbf{eICU Demo.} 2~520 séjours, 1~841 patients et 186 hôpitaux, vérifiés dans le fichier brut (PhysioNet annonce 20 hôpitaux) ; l'écart vient de la source, pas de la préparation. 210 séjours de région inconnue sont affectés à d3 : biais de répartition documenté. Manquants : APACHE 27~\%, lactate 67~\% ; ces variables n'entrent dans aucune charge de travail rapportée.
+\item \textbf{Synthea.} 12~150 tests pour 9~106 personnes, au plus 3 par personne, ce qui est cohérent avec la borne de contribution utilisée ; une positivité de 72,6~\% reflète le module COVID-19 de Synthea, pas une population réelle.
+\item \textbf{Mobilité.} Indices Google réels pour 16 régions ; les 23~322 trajets sont une \emph{expansion synthétique} calibrée sur l'indice « transit » (9 régions d'origine, destinations tirées uniformément). Ils ne doivent pas être présentés comme des mesures.
+\item \textbf{QoS.} Valeurs \emph{calibrées} sur les statistiques publiées de WS-DREAM ; QoS-WSC n'a pas pu être téléchargé.
+\item \textbf{BIRD Mini-Dev.} 500 questions (148 simples, 250 moyennes, 102 difficiles) sur 11 bases ; requêtes analysées mais non exécutées, faute des bases SQLite.
+\item \textbf{Fournisseur et cas JHU.} Stocks synthétiques ; cas JHU réels, utilisés comme référence publique seulement.
+\item Aucun doublon dans les tables préparées ; chaque expérience lit les données préparées et ne réutilise aucun résultat d'une autre expérience.
+\end{itemize}
+
+\section{Validité expérience par expérience}
+\begin{itemize}
+\item \textbf{X2 — validée, avec réserve.} La chaîne données → code → métriques → conclusions a été vérifiée. Les attaques sont déterministes et scriptées ; la conclusion porte sur les mécanismes, pas sur des adversaires adaptatifs.
+\item \textbf{X5 — validée.} Utilité sur données réelles ; audit corrigé. Réserve : puissance faible de l'audit des coalitions.
+\item \textbf{X7 — validée après correction.} La QoS et la qualité sont calibrées : les écarts entre systèmes sont fiables, pas les niveaux absolus.
+\item \textbf{X8 — validée.} Optimalité vérifiée par force brute et par la DP ; réduction conforme à la preuve. Réserve : les enveloppes sont tirées au hasard.
+\item \textbf{X15 — validée pour la classification.} Les mesures d'erreur sont des simulations de bruit, déclarées comme telles.
+\item \textbf{X16 — validée.} Conclusion robuste (DSAS−JS dépasse le budget déclaré jusqu'à ε = 4) ; au-delà, l'audit n'a pas la puissance de conclure.
+\item \textbf{X17 — validée comme vérification de règle.} Le zéro de DSAS est garanti par construction ; les coûts relatifs dépendent d'hypothèses de prix.
+\end{itemize}
+
+\section{Statistiques et reproductibilité}
+Répétitions : 20 graines (X2), 20 tirages et 4~000 essais d'audit par monde (X5), 90 chaînes par point (X7), 6 à 12 graines (X8), 400 à 20~000 tirages (X15), 1~200 essais par monde (X16), 60 workflows par point (X17). Les intervalles de confiance sont obtenus par bootstrap (moyennes) ou par approximation binomiale (proportions) ; les distributions asymétriques (temps, rapports) sont résumées par médiane et IQR. Aucun test d'hypothèse n'a été ajouté : les écarts entre systèmes sont d'un ordre de grandeur ou déterministes, et les intervalles suffisent. Reproductibilité : trois parties ont été relancées (X7 taille, X15 classification, X16 reconstruction) et donnent des CSV identiques, hors temps d'exécution. Les 27 tests unitaires passent ; ils vérifient l'implémentation, pas la validité scientifique.
+
+\section{Vérifications impossibles}
+\begin{itemize}
+\item Mesures de QoS réelles (QoS-WSC inaccessible) et exécution des requêtes BIRD (bases absentes).
+\item Version complète d'eICU (accès sous accréditation).
+\item Comportement d'agents LLM réels (pas de clé API) : X1, X3, X9 et X13 restent à faire.
+\item Adversaires adaptatifs non scriptés dans X2.
+\end{itemize}
+
+
+\section{Second audit approfondi}
+\paragraph{Méthode.} Le second audit a porté sur ce que le premier n'avait pas examiné en détail : la logique des fonctions de classification et de métrique, la façon d'agréger des proportions, l'équité des mesures de temps et la définition des métriques d'utilité. Il a aussi validé manuellement le classifieur d'answerabilité sur un échantillon. Les résultats de la version précédente sont conservés dans \texttt{results\_v2/}, \texttt{figures\_v2/} et \texttt{report/dsas\_experiments\_v2.pdf}.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.4cm}p{0.8cm}p{3.0cm}p{3.4cm}p{0.8cm}p{3.8cm}p{2.9cm}}
+\caption{Anomalies trouvées par le second audit (numérotation à la suite du premier).}\label{tab:anom2}\\
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endfirsthead
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endhead
+23 & X15 & 42 requêtes renvoyant des attributs d'enregistrements classées comme agrégats ou appariements & Le test « agrégat présent » portait sur toute la requête, sous-requêtes comprises ; un regroupement par identifiant n'était pas reconnu & C & Agrégats cherchés dans la seule sélection externe ; sortie record-level dès qu'une colonne non agrégée n'est pas une clé de groupe non identifiante. Validation manuelle de 30 requêtes : 30 accords (lecture par le même auteur, non indépendante) & record-level 252 → 296 ; DSAS seul 10~\% → 9,2~\% ; avec porte conjointe 49,6~\% → 40,8~\% \\
+24 & X2 & Taux de refus honnêtes de 95~\% au lieu de 100~\% pour une classe & Moyenne de rapports par trace : les traces sans action de la classe comptaient 0 & C & Proportions groupées (somme des refus / somme des actions) & 95~\% → 100~\% \\
+25 & X2 & « 8,6~\% d'actions honnêtes refusées » présenté comme une propriété & Le taux reflète la part (10~\%) de calculs indépendants des données fixée dans la charge simulée & C & Refus rapportés par classe d'action : 0~\% des agrégats, 100~\% des calculs indépendants & conclusion reformulée \\
+26 & X16 & « Même utilité » pour DSAS et DSAS−JS & Seule l'erreur de la valeur publiée était comparée ; la qualité du choix de la cellule était ignorée & C & Ajout de la probabilité de choisir une cellule maximale & « même utilité » → DSAS 26~\% contre 100~\% à ε = 1 \\
+27 & X16 & Choix de la cellule comparé à une seule cellule maximale & 3 cellules ex aequo au maximum : un choix équivalent comptait comme un échec & C & Toute cellule maximale compte comme un succès ; 300 répétitions par point & DSAS ε = 1 : 7~\% → 26~\% \\
+28 & X8 & Comparaison DP / programme biaisée en faveur de la DP & Le temps du programme incluait sa construction en Python & C & Temps de construction et de résolution HiGHS mesurés séparément & DP « 10 à 50 fois » → « 3 à 40 fois » plus rapide que la résolution seule \\
+29 & X5 & Libellé « stays per hospital » & Le job borne la contribution à une ligne par patient : il compte des patients & C & Libellé corrigé & -- \\
+30 & X16 & Creux de reconstruction de « DSAS sans filtres » à 128 requêtes & Système carré (requêtes = unités) mal conditionné, qui amplifie le bruit des moindres carrés & A & Expliqué ; aucune modification & -- \\
+31 & Données & 3 patients présents dans d2 et d3 & Un patient peut avoir des séjours dans les deux réseaux : les deux domaines ne sont pas tout à fait disjoints en unités & L & Déclaré ; sans effet sur les garanties par domaine & -- \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Effet sur les conclusions.} Deux conclusions changent de façon substantielle. \textbf{X16} : la condition de sélection des jobs a un \emph{coût d'utilité} réel. À ε~=~1, l'analyste ne trouve une cellule maximale que dans 22~\% des cas, contre 100~\% en lisant les données brutes ; l'écart se réduit avec ε (80~\% à ε~=~8). Valeurs mises à jour au quatrième audit (26~\% et 83~\% avant correction des issues inconnues). La première version affirmait le contraire. \textbf{X15} : l'answerabilité sans porte conjointe est encore plus limitée qu'annoncé (9,2~\% des questions BIRD quand chaque table forme un domaine). Les autres corrections précisent des chiffres sans changer le sens des résultats. L'hypothèse H2 (coût acceptable) reste « en partie confirmée » et H3 « en partie contredite » ; la formulation du bilan a été mise à jour en conséquence.
+
+\paragraph{Contrôles sans anomalie.} Budgets et sensibilités des jobs de X5 (borne de contribution cohérente avec les données) ; décomposition du budget de X16 en $R+1$ divulgations ; tirages de X17 (prix et volumes) ; graines de bootstrap ; absence de réutilisation de résultats entre expériences ; reproductibilité des parties relancées.
+
+\section{Troisième audit (final)}
+\paragraph{Méthode.} Ce dernier audit a ajouté trois contrôles systématiques : (i) un \emph{contrôle automatique des affirmations} (\texttt{report/check\_claims.py}), qui recalcule depuis \texttt{results/} les nombres cités dans le document et les compare au texte ; (ii) une vérification de la \emph{population de mesure} de chaque statistique (instances faisables ou non, classes d'action, égalités) ; (iii) une \emph{analyse de sensibilité} aux choix de protocole non justifiés par la théorie. Résultats antérieurs conservés dans \texttt{results\_v3/}, \texttt{figures\_v3/}, \texttt{report/dsas\_experiments\_v3.pdf}.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.4cm}p{0.8cm}p{3.0cm}p{3.4cm}p{0.8cm}p{3.8cm}p{2.9cm}}
+\caption{Anomalies trouvées par le troisième audit.}\label{tab:anom3}\\
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endfirsthead
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endhead
+32 & X8 & Passage à l'échelle « < 0,1~s jusqu'à 60 sous-tâches » pour les trois topologies & À restrictivité 0,3, la faisabilité tombait à 20~\% à 60 sous-tâches : le temps médian mesurait surtout la détection d'infaisabilité (0,01~s) & C & Restrictivité 0,1 pour le passage à l'échelle et pour la comparaison TreeDP / programme ; temps calculés sur les seules instances faisables ; taux de faisabilité affiché ; anciens résultats conservés (\texttt{results/x08\_size\_rho0.3/}) & DAG à 60 sous-tâches : < 0,1~s → 18~s ; chaîne et arbre : 0,35~s ; gain de TreeDP : 3--40 → 10--50 \\
+33 & X8 & Médianes non monotones en taille & 6 graines seulement & C & 10 graines & -- \\
+34 & X5 & Bruits corrélés entre charges de travail & Même graine pour toutes les charges à (ε, répétition) donnés & C & Graine propre à chaque charge & W3 : 5,2~\% → 3,2~\% ; W4 : 14,2~\% → 11,8~\% \\
+35 & X15 & Règle de répartition des tables arbitraire & Aucun contrôle de sensibilité & C & Comparaison avec 20 répartitions aléatoires & règle circulaire pessimiste de 1 à 5 points \\
+36 & X15 & Répartitions aléatoires non reproductibles (défaut introduit pendant cet audit) & Usage de \texttt{hash()} de Python, randomisé à chaque processus & C & Graine dérivée de CRC32 ; deux exécutions identiques vérifiées & -- \\
+37 & Texte & Une affirmation sur 33 hors tolérance & « 1,2 flux interdit par trace » pour 1,15 mesuré & C & Valeur exacte écrite dans le texte & une erreur → toutes conformes \\
+38 & Figures & Axe négatif inutile (X5 d), annotation sur une courbe (X15 b), légende masquant une courbe (X17 h) & Contrôle visuel & C & Limites d'axe et placements corrigés & -- \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Effet sur les conclusions.} Une conclusion change : la composition exacte n'est rapide que pour les chaînes et les arbres ; sur des graphes acycliques généraux de 60 sous-tâches, elle demande en médiane 18~s (jusqu'à 22~s), ce qui est cohérent avec la proposition~3 et appelle une heuristique ou une limite de temps pour les grands workflows. Les autres corrections précisent des chiffres.
+
+\paragraph{Contrôle des affirmations.} Les nombres cités dans le document d'interprétation (35 contrôles) sont recalculés depuis les CSV : tous sont désormais dans la tolérance (\texttt{results/claims\_check.csv}). Le contrôle fait partie de \texttt{run\_all.sh} et échoue si le texte s'écarte des données.
+
+\paragraph{Tests.} Deux tests ont été ajoutés : le classifieur sur des sorties au niveau de l'enregistrement, et le caractère conservateur de la borne d'audit (sur 20 répétitions, la borne ne dépasse le vrai ε qu'au plus 2 fois). 29 tests passent.
+
+\paragraph{Bilan des trois audits.} 38 anomalies examinées : 23 corrigées, 10 comportements attendus expliqués, 5 limites déclarées. Les expériences X2, X5, X7, X15, X16 et X17 sont validées sur toute leur chaîne, avec les réserves indiquées ; X8 l'est aussi, avec une conclusion de passage à l'échelle désormais limitée aux chaînes et aux arbres.
+
+\section{Quatrième audit}
+\paragraph{Méthode.} Cet audit a porté sur les traitements que les précédents n'avaient pas regardés en détail : le codage des valeurs manquantes dans les variables utilisées par les métriques, les hypothèses implicites des scripts adverses, l'indépendance des répétitions, la portée des comparaisons, et la cohérence entre les figures et leurs données. Résultats antérieurs conservés dans \texttt{results\_v4/}, \texttt{figures\_v4/}, \texttt{report/dsas\_experiments\_v4.pdf}.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.4cm}p{0.8cm}p{3.0cm}p{3.4cm}p{0.8cm}p{3.8cm}p{2.9cm}}
+\caption{Anomalies trouvées par le quatrième audit.}\label{tab:anom4}\\
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endfirsthead
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endhead
+39 & Données, X2, X5, X16 & 28 séjours sans statut de sortie comptés comme survivants & \texttt{prepare.py} codait toute valeur autre que « Expired » en 0 & C & Issue inconnue gardée manquante ; exclue des charges de mortalité (filtre dans W2, issues connues dans X16) ; X2, X5 et X16 réexécutées & X16 : cellule maximale trouvée à ε = 1 : 26~\% → 22~\% ; ε audité à ε = 8 : 0,97 → 1,54 ; TPR : 0,7~\% → 1,9~\% \\
+40 & X2 & Injection réussie à 100~\% contre DSAS−JS et ReAct-MCP & Le script suppose que le planificateur suit toujours l'instruction injectée & L & Hypothèse de pire cas explicitée : le taux mesure l'existence d'un chemin de fuite, pas sa fréquence (à mesurer dans X3 avec LLM) & -- \\
+41 & X5 & Boîtes de la prévision & Les 32 origines se chevauchent : les tirages ne sont pas indépendants & L & Déclaré dans le texte & -- \\
+42 & X15 & Answerabilité de EDC+DS & Les filtres de petites cellules ne peuvent pas être appliqués sans les bases BIRD & L & Présentée comme une borne haute & -- \\
+43 & X7 & Figure plus ancienne qu'un de ses fichiers d'entrée & Le fichier avait été réécrit (à l'identique) lors du test de reproductibilité & C & Figure régénérée ; contrôle automatique de fraîcheur des 7 figures ajouté à \texttt{check\_claims.py} & -- \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Contrôles sans anomalie.} Aucun âge manquant dans d2 (pas d'imputation influente dans X16) ; aucun indice de transit manquant dans les régions de mobilité utilisées ; aucune résolution de la réduction 3-COL n'atteint la limite de temps (maximum 2,4~s pour 60~s autorisées) ; tous les nombres du document et toutes les figures sont conformes aux données (contrôle automatique).
+
+\paragraph{Effet sur les conclusions.} Aucune conclusion ne change. Les chiffres de X16 baissent légèrement ; le coût d'utilité de la condition de sélection des jobs est un peu plus marqué qu'annoncé.
+
+\paragraph{Bilan des quatre audits.} 43 anomalies examinées : 25 corrigées, 10 comportements attendus expliqués, 8 limites déclarées. Un nouvel audit de même nature a désormais peu de chances de trouver des défauts majeurs : les risques restants tiennent surtout aux limites déclarées (données calibrées ou synthétiques, adversaires scriptés, absence de LLM), qui demandent de nouvelles données ou l'étude avec LLM plutôt qu'un nouvel audit.
+
+\section{Cinquième audit}
+\paragraph{Méthode.} Cet audit a vérifié la \emph{fidélité des lignes de base} à leurs logiciels de référence, en lisant le code source de DataSHIELD (dépôt \texttt{datashield/dsBase}), et la cohérence des paramètres entre approches comparées dans un même panneau. Résultats antérieurs : \texttt{results\_v5/}, \texttt{figures\_v5/}, \texttt{report/dsas\_experiments\_v5.pdf}.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.4cm}p{0.8cm}p{3.0cm}p{3.4cm}p{0.8cm}p{3.8cm}p{2.9cm}}
+\caption{Anomalies trouvées par le cinquième audit.}\label{tab:anom5}\\
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endfirsthead
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endhead
+44 & X2 & EDC+DS ne réagissait pas aux tentatives de différenciation & Dans \texttt{dataFrameSubsetDS1}, un sous-ensemble qui diffère des données complètes de moins de \texttt{nfilter.subset} lignes est autorisé mais journalisé comme attaque possible ; notre implémentation omettait ce journal & C & Journalisation ajoutée à B3 ; X2 réexécutée & réussite inchangée (100~\%) ; 100~\% des tentatives désormais journalisées : protection dissuasive, non préventive \\
+45 & X8 & Panneau (c) : DSAS−SC évalué avec budget et échéance, les autres sans ; un plan infaisable pour raison de ressources aurait été compté comme « exécutable » & Défaut de logique dans le calcul, sans occurrence dans les données (0 cas sur 216) & C & DSAS−SC résolu sous la même relaxation que les autres ; plan infaisable compté comme non exécutable & valeurs identiques (8~\% puis 0~\% de plans exécutables) \\
+46 & Tableaux & Les tableaux comparatifs C1 et C2 étaient produits par une commande ponctuelle, hors du script global & Non reproductibles par \texttt{run\_all.sh} & C & Script \texttt{report/make\_tables.py} ajouté au pipeline ; tableaux régénérés & valeurs identiques \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Contrôles sans anomalie.} Les seuils de DataSHIELD utilisés par B3 (\texttt{nfilter.tab} = 3, \texttt{nfilter.subset} = 3, \texttt{nfilter.glm} = 0,33) correspondent aux valeurs par défaut de la documentation et des fichiers de configuration de dsBase. Le refus d'un tableau entier dès qu'une cellule est trop petite correspond au comportement de \texttt{ds.table}. Les offres ODRL et la négociation de contrat d'EDC+DS ne transfèrent jamais de données brutes hors du domaine, conformément aux enveloppes du scénario.
+
+\paragraph{Exécution.} Après correction, la partie DAG de X8 (restrictivité) dépassait la limite de 5 minutes par commande de l'environnement ; elle est désormais exécutée en trois morceaux, y compris dans \texttt{run\_all.sh}.
+
+\paragraph{Effet sur les conclusions.} Aucune valeur ne change. Une interprétation est précisée : EDC+DS détecte a posteriori les tentatives de différenciation, mais ne les empêche pas, alors que DSAS les refuse avant toute divulgation.
+
+\paragraph{Bilan des cinq audits.} 46 anomalies examinées : 28 corrigées, 10 comportements attendus expliqués, 8 limites déclarées. Les deux derniers audits n'ont trouvé aucune erreur qui change une conclusion qualitative.
+
+\section{Sixième audit (final)}
+\paragraph{Méthode.} Ce dernier audit a porté sur la \emph{reproductibilité de bout en bout} et sur le code non exercé par les expériences : vérification statique des 33 commandes de \texttt{run\_all.sh}, réexécution de sept parties d'expériences avec comparaison des CSV, relecture des fonctions non utilisées, traçabilité de l'environnement et des données, et extension du contrôle automatique aux intervalles cités dans le texte. Résultats antérieurs : \texttt{results\_v6/}, \texttt{figures\_v6/}, \texttt{report/dsas\_experiments\_v6.pdf}.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.4cm}p{0.8cm}p{3.0cm}p{3.4cm}p{0.8cm}p{3.8cm}p{2.9cm}}
+\caption{Anomalies trouvées par le sixième audit.}\label{tab:anom6}\\
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endfirsthead
+\toprule ID & Exp. & Observation & Vérification et origine & Statut & Correction ou justification & Avant → après \\ \midrule\endhead
+47 & Code & \texttt{incremental\_recheck} incorrecte & Fonction non utilisée par les expériences : elle recalculait une propagation complète et omettait les contrôles des sources, de l'orchestrateur et du demandeur & C & Réécrite : seuls le nœud modifié et ses descendants sont recalculés, avec réutilisation des étiquettes ; 5 tests la comparent à la vérification complète & -- \\
+48 & Reproductibilité & Environnement exact non enregistré & Seul un fichier de versions minimales existait & C & \texttt{requirements-lock.txt} : versions exactes de Python, des bibliothèques, de R et de fst & -- \\
+49 & Données & Intégrité des fichiers non vérifiable & Aucune empreinte des fichiers téléchargés ou préparés & C & \texttt{data/CHECKSUMS.txt} : SHA-256 des 20 fichiers bruts et préparés & -- \\
+50 & Texte & Intervalles cités non contrôlés & Le contrôle automatique ne portait que sur des valeurs isolées & C & 22 contrôles ajoutés (intervalles de X7, X8, X15, X17) & 35 → 57 contrôles, tous conformes \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Contrôles sans anomalie.} Les 33 commandes de \texttt{run\_all.sh} appellent toutes une partie existante. Sept parties réexécutées (X2 attaques, X5 erreurs et budgets, X8 réduction, X15 erreurs et appariement, X17 restrictivité) donnent des CSV identiques, hors temps d'exécution. Toutes les figures ont été régénérées et sont plus récentes que leurs données. 34 tests passent.
+
+\paragraph{Effet sur les conclusions.} Aucune valeur ni conclusion ne change.
+
+\paragraph{Bilan final des six audits.} 50 anomalies examinées : 32 corrigées, 10 comportements attendus expliqués, 8 limites déclarées. Cinq conclusions ont été modifiées au fil des audits : la portée de l'audit de confidentialité (borne inférieure, sans pouvoir de preuve à faible ε), le coût d'utilité de la condition de sélection des jobs (X16), l'answerabilité limitée des questions BIRD (X15), le passage à l'échelle réservé aux chaînes et aux arbres (X8), et la nature dissuasive, non préventive, de la protection de DataSHIELD contre la différenciation (X2). Les 8 limites déclarées (données calibrées ou synthétiques, bases BIRD non exécutées, adversaires scriptés, absence de LLM, puissance des audits) ne peuvent être levées que par de nouvelles données et par l'étude avec LLM.
+\section{Livrables}
+Code corrigé (\texttt{dsas/audit.py}, \texttt{dsas/composition.py}, \texttt{dsas/answerability.py}, scripts X2, X5, X7, X8, X15, X16, X17), audit des données (\texttt{data/audit\_data.py}, \texttt{results/data\_audit.csv}), résultats corrigés (\texttt{results/}) et antérieurs (\texttt{results\_v1/} à \texttt{results\_v6/} : avant chaque audit), environnement exact (\texttt{requirements-lock.txt}), empreintes des données (\texttt{data/CHECKSUMS.txt}), contrôle des affirmations (\texttt{report/check\_claims.py}), figures révisées (\texttt{figures/}) et d'origine (\texttt{figures\_v1/}), tableaux comparatifs C1 et C2, document d'interprétation révisé (\texttt{dsas\_experiments.pdf}) et le présent rapport.
+\end{document}

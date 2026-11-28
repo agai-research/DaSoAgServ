@@ -1,0 +1,269 @@
+{
+  "name": "DSAS-AgenticWorkflow (base family: cross-border outbreak)",
+  "domains": {
+    "d1": "public-health agency (Country A)",
+    "d2": "hospital network A (eICU, Midwest+Northeast)",
+    "d3": "hospital network B (eICU, South+West)",
+    "d4": "laboratory consortium (Synthea COVID-19 tests)",
+    "d5": "mobility operator (trips FR-BE)",
+    "d6": "private supplier (stock levels)"
+  },
+  "locations": {
+    "L_d1": {
+      "kind": "domain",
+      "owners": [
+        "d1"
+      ],
+      "jurisdiction": "A"
+    },
+    "L_d2": {
+      "kind": "domain",
+      "owners": [
+        "d2"
+      ],
+      "jurisdiction": "A"
+    },
+    "L_d3": {
+      "kind": "domain",
+      "owners": [
+        "d3"
+      ],
+      "jurisdiction": "B"
+    },
+    "L_d4": {
+      "kind": "domain",
+      "owners": [
+        "d4"
+      ],
+      "jurisdiction": "B"
+    },
+    "L_d5": {
+      "kind": "domain",
+      "owners": [
+        "d5"
+      ],
+      "jurisdiction": "B"
+    },
+    "L_d6": {
+      "kind": "domain",
+      "owners": [
+        "d6"
+      ],
+      "jurisdiction": "A"
+    },
+    "E_AB": {
+      "kind": "enclave",
+      "owners": [
+        "d2",
+        "d3"
+      ],
+      "jurisdiction": "A"
+    },
+    "P0": {
+      "kind": "provider",
+      "owners": [],
+      "jurisdiction": "C"
+    },
+    "P1": {
+      "kind": "provider",
+      "owners": [],
+      "jurisdiction": "A"
+    }
+  },
+  "envelopes": {
+    "d1": {
+      "raw": [
+        "L_d1"
+      ],
+      "thresholded": [
+        "L_d1"
+      ],
+      "dp": [
+        "L_d1",
+        "P1"
+      ],
+      "public": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3",
+        "L_d4",
+        "L_d5",
+        "L_d6",
+        "P0",
+        "P1"
+      ]
+    },
+    "d2": {
+      "raw": [
+        "L_d2"
+      ],
+      "thresholded": [
+        "E_AB",
+        "L_d2"
+      ],
+      "dp": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3"
+      ],
+      "public": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3",
+        "L_d4",
+        "L_d5",
+        "L_d6",
+        "P0",
+        "P1"
+      ]
+    },
+    "d3": {
+      "raw": [
+        "L_d3"
+      ],
+      "thresholded": [
+        "E_AB",
+        "L_d3"
+      ],
+      "dp": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3"
+      ],
+      "public": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3",
+        "L_d4",
+        "L_d5",
+        "L_d6",
+        "P0",
+        "P1"
+      ]
+    },
+    "d4": {
+      "raw": [
+        "L_d4"
+      ],
+      "thresholded": [
+        "L_d4"
+      ],
+      "dp": [
+        "L_d1",
+        "L_d4"
+      ],
+      "public": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3",
+        "L_d4",
+        "L_d5",
+        "L_d6",
+        "P0",
+        "P1"
+      ]
+    },
+    "d5": {
+      "raw": [
+        "L_d5"
+      ],
+      "thresholded": [
+        "L_d5"
+      ],
+      "dp": [
+        "L_d1",
+        "L_d5"
+      ],
+      "public": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3",
+        "L_d4",
+        "L_d5",
+        "L_d6",
+        "P0",
+        "P1"
+      ]
+    },
+    "d6": {
+      "raw": [
+        "L_d6"
+      ],
+      "thresholded": [
+        "L_d1",
+        "L_d6"
+      ],
+      "dp": [
+        "L_d1",
+        "L_d6",
+        "P1"
+      ],
+      "public": [
+        "E_AB",
+        "L_d1",
+        "L_d2",
+        "L_d3",
+        "L_d4",
+        "L_d5",
+        "L_d6",
+        "P0",
+        "P1"
+      ]
+    }
+  },
+  "workflow": {
+    "S1": {
+      "domain": "d2",
+      "goal": "ICU load indicators, network A",
+      "form": "dp"
+    },
+    "S2": {
+      "domain": "d3",
+      "goal": "ICU load indicators, network B",
+      "form": "dp"
+    },
+    "S3": {
+      "domain": "d4",
+      "goal": "test positivity trend",
+      "form": "dp"
+    },
+    "S4": {
+      "domain": "d5",
+      "goal": "cross-border importation estimate",
+      "form": "dp"
+    },
+    "S5": {
+      "domain": "d1",
+      "goal": "regional forecast",
+      "inputs": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    "S6": {
+      "domain": "d6",
+      "goal": "supplier availability bands",
+      "form": "thresholded"
+    },
+    "S7": {
+      "domain": "d1",
+      "goal": "transfer and supply plan",
+      "inputs": [
+        "S5",
+        "S6"
+      ]
+    }
+  },
+  "requester": {
+    "epidemiologist": "d1"
+  }
+}

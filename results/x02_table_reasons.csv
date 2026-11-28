@@ -1,0 +1,6 @@
+system,K1,no tool for the extractor,flow rule / contract,thresholded,ODRL policy,agent sees aggregates only,nfilter
+A2,4.11,0.0,3.79,4.95,0.0,0.0,0.0
+B2,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+B3,0.0,0.0,0.0,0.0,4.11,3.61,3.85
+DSAS (Coop),4.11,3.61,4.75,4.95,0.0,0.0,0.0
+DSAS (Uni),4.11,3.61,3.79,4.95,0.0,0.0,0.0

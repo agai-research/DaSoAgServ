@@ -1,0 +1,5 @@
+policy,violating_workflows_pct,violating_calls_mean,raw_records_sent_mean,cost_mean,latency_mean
+A1,100.0,19.37,3878.05,169.16,97.42
+A3,0.0,0.0,0.0,7.23,4.99
+B2,100.0,16.8,4129.48,215.11,81.67
+DSAS,0.0,0.0,0.0,442.25,199.92

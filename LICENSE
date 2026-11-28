@@ -1,0 +1,12 @@
+Copyright (c) 2026 Mokhtar Sellami and Haithem Mezni
+SMART Lab, University of Jendouba, Tunisia.
+All rights reserved.
+
+The source code, scripts and documentation of this repository are made available for
+consultation and for the reproduction of the results of the article
+"Data-Sovereign Agentic Services". No licence is granted for any other use, copy,
+modification or redistribution without the written permission of the authors.
+Contact: haithem.mezni@fsjegj.rnu.tn
+
+The data in data/ are NOT covered by this notice: each dataset keeps the licence of its
+source (see data/README.md).

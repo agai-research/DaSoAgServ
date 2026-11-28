@@ -1,0 +1,5 @@
+system,precision,recall,chains_failing_after_binding_pct
+A3,0.465,1.0,91.7
+A5,0.759,1.0,47.2
+B3,0.48,1.0,91.7
+DSAS,0.899,0.915,27.8

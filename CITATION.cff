@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the article."
+title: "DaSoAgServ — Data-Sovereign Agentic Services (DSAS): implementation, data and experiments"
+authors:
+  - family-names: Sellami
+    given-names: Mokhtar
+  - family-names: Mezni
+    given-names: Haithem
+    affiliation: "SMART Lab, University of Jendouba, Tunisia"
+    email: haithem.mezni@fsjegj.rnu.tn
+repository-code: "https://github.com/agai-research/DaSoAgServ"
+version: "1.0.0"
+date-released: "2026-11-28"
+preferred-citation:
+  type: article
+  title: "Data-Sovereign Agentic Services"
+  authors:
+    - family-names: Sellami
+      given-names: Mokhtar
+    - family-names: Mezni
+      given-names: Haithem
+  status: submitted

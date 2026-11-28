@@ -1,0 +1,13 @@
+# exact environment of the reported runs (generated 2026-11-27)
+# python 3.12.3 on Linux-6.18.44-fc-v880-x86_64-with-glibc2.39
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+networkx==3.7
+matplotlib==3.11.2
+sqlglot==30.35.0
+pytest==9.2.0
+pillow==13.0.0
+# HiGHS is the MILP solver bundled with scipy.optimize.milp
+# eICU Demo .fst files converted with R + package fst (conda-forge, micromamba env), see data/download_raw.sh
+# R version 4.5.3 (2026-03-11) fst 0.9.8 

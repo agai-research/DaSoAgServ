@@ -1,0 +1,9 @@
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+networkx>=3.2
+matplotlib>=3.8
+sqlglot>=25
+pytest>=8
+anthropic>=0.40   # optional: only for --llm claude
+requests>=2.31     # LLM back-end through an OpenAI-compatible server (Ollama, vLLM)

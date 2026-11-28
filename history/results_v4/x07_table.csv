@@ -1,0 +1,5 @@
+system,precision,recall,valid_binding_feasible_chains_pct
+A3,0.49,1.0,5.556
+A5,0.794,1.0,36.667
+B3,0.509,1.0,6.667
+DSAS,0.916,0.925,67.778

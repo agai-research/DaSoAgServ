@@ -1,0 +1,9 @@
+cls,db,question,sql
+(a) decomposable aggregate,debit_card_specializing,What is the ratio of customers who pay in EUR against customers who pay in CZK?,"SELECT CAST(SUM(IIF(Currency = 'EUR', 1, 0)) AS FLOAT) / SUM(IIF(Currency = 'CZK', 1, 0)) AS ratio FROM customers"
+(a) decomposable aggregate,debit_card_specializing,How much did customer 6 consume in total between August and November 2013?,SELECT SUM(Consumption) FROM yearmonth WHERE CustomerID = 6 AND Date BETWEEN '201308' AND '201311'
+(c) holistic aggregate,debit_card_specializing,What is the highest monthly consumption in the year 2012?,"SELECT SUM(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2012' GROUP BY SUBSTR(Date, 5, 2) ORDER BY SUM(Consum"
+(c) holistic aggregate,student_club,What is the highest amount of budget spend for an event?,SELECT MAX(spent) FROM budget
+(d) cross-domain linkage,debit_card_specializing,What was the average monthly consumption of customers in SME for the year 2013?,SELECT AVG(T2.Consumption) / 12 FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE S
+(d) cross-domain linkage,debit_card_specializing,What was the difference in gas consumption between CZK-paying customers and EUR-paying customers in 2012?,"SELECT SUM(IIF(T1.Currency = 'CZK', T2.Consumption, 0)) - SUM(IIF(T1.Currency = 'EUR', T2.Consumption, 0)) FROM customer"
+record-level answer,debit_card_specializing,"In 2012, who had the least consumption in LAM?",SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment =
+record-level answer,debit_card_specializing,"Please list the product description of the products consumed in September, 2013.",SELECT T3.Description FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN 
