@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DaSoAgServ · Data-Sovereign Agentic Services</title>
+<meta name="description" content="Ask questions over the data of several organisations without moving their raw data: gates, envelopes and labels of Data-Sovereign Agentic Services (DSAS).">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'self' http://localhost:* http://127.0.0.1:* https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#5b4bdb">
+<meta property="og:title" content="DaSoAgServ · Data-Sovereign Agentic Services">
+<meta property="og:description" content="Answer questions across organisations while their raw data stay home: release gates, envelopes, privacy budgets and language-model agents.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://agai-research.github.io/DaSoAgServ/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/vendor/tabler/tabler-icons-subset.css">
+<link rel="stylesheet" href="assets/vendor/tippy/light-border.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in">
+  <a class="logo" id="logo" href="#"><span class="logo-name">DaSoAgServ</span></a>
+  <nav class="tabs" aria-label="Main">
+    <button class="tab" data-page="query" data-icon="message-question">Query</button>
+    <button class="tab" data-page="examples" data-icon="flask">Examples</button>
+    <button class="tab" data-page="resources" data-icon="topology-star-3">Resources</button>
+    <button class="tab" data-page="governance" data-icon="scale">Governance</button>
+    <button class="tab" data-page="settings" data-icon="adjustments">Settings</button>
+    <button class="tab" data-page="about" data-icon="book">About</button>
+  </nav>
+  <div class="status" id="status"></div>
+</div></header>
+<main class="wrap" id="main" tabindex="-1">
+  <div class="page-head"><h1 id="pageTitle">Query</h1><p id="pageSub"></p></div>
+  <section class="page" id="page-query"></section>
+  <section class="page" id="page-examples" hidden></section>
+  <section class="page" id="page-resources" hidden></section>
+  <section class="page" id="page-governance" hidden></section>
+  <section class="page" id="page-settings" hidden></section>
+  <section class="page" id="page-about" hidden></section>
+</main>
+<noscript><p style="padding:24px;font:16px sans-serif">DaSoAgServ needs JavaScript to run its gates and draw its plans. Please enable JavaScript.</p></noscript>
+<div class="modal-bg" id="tour" hidden></div>
+<div class="modal-bg" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="sr" role="status" aria-live="polite"></div>
+<script src="assets/vendor/popper.min.js"></script>
+<script src="assets/vendor/tippy-bundle.umd.min.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

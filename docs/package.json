@@ -1,0 +1,20 @@
+{
+  "name": "dasoagserv-portal",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Portal of Data-Sovereign Agentic Services (DSAS)",
+  "scripts": {
+    "build": "python3 build.py",
+    "build:icons": "python3 build.py --icons",
+    "test": "node tests/e2e.js",
+    "mock-model": "node tests/mock-ollama.js",
+    "test:unit": "node tests/unit.js"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "131.0.1",
+    "@tabler/icons-webfont": "3.19.0",
+    "axe-core": "4.10.2",
+    "puppeteer-core": "23.11.1",
+    "jsdom": "24.1.3"
+  }
+}

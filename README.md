@@ -37,6 +37,16 @@ history/       results, figures and reports before each audit
 docs/          protocol documents and plan of the LLM-based study (French)
 ```
 
+
+## Web portal
+
+An interactive portal shows the approach at work: questions over several organisations, execution plans,
+release gates, privacy budgets, receipts and governance. It runs entirely in the browser.
+
+* Online: https://agai-research.github.io/DaSoAgServ/ (GitHub Pages, from `docs/`)
+* Locally: open `docs/index.html`
+* Sources, build and tests: `docs/src/`, `docs/build.py`, `docs/tests/` (see `docs/README.md`)
+
 ## Quick start
 
 ```bash
