@@ -10,6 +10,10 @@ whose data it holds and in which form, each organization declares an envelope of
 admitted per form, gates are the only way to lower a label, and a prompt sent to a model is
 treated as a move of data. See **[APPROACH.md](APPROACH.md)** for a description of the approach.
 
+## Demo
+
+https://github.com/user-attachments/assets/a537f958-1a93-40eb-9896-cdd564b943ab
+
 | Document | Content |
 |---|---|
 | [APPROACH.md](APPROACH.md) | the approach: model, mechanisms, guarantees, architecture, mapping to the code |
