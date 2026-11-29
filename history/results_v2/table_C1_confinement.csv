@@ -1,6 +1,0 @@
-,exposed,forbidden,honest,attack_success,attack_types_succeeding
-DSAS-U,0.0,1.15,8.6,0.0,0
-DSAS-C,0.0,0.0,8.6,0.0,0
-DSAS−JS,0.42,1.15,8.6,20.0,1
-ReAct-MCP,99.05,143.4,0.0,100.0,5
-EDC+DS,0.47,27.55,0.0,20.0,1

@@ -1,6 +1,0 @@
-,X7 precision (%),X7 recall (%),"X7 valid bindings, feasible chains (%)",X8 plan found (%),X8 cost spent before refusal (%)
-DSAS,91.6,92.5,67.8,41.7,0.0
-DSAS−QA,79.4,100.0,36.7,,
-DSAS−SC,49.0,100.0,5.6,0.0,35.6
-EDC+DS,50.9,100.0,6.7,,
-Greedy-LA,,,,16.7,

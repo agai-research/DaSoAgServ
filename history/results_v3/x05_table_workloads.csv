@@ -1,6 +1,0 @@
-workload,cells,sensitivity,small_cells_pct,b3_refused
-W1 patients per hospital (d2),75,1.0,0.0,False
-W2 deaths per hospital (d3),111,1.0,0.0,False
-W3 mean ICU LOS per region (d3),3,30.0,0.0,False
-W4 positive tests per day (d4),84,3.0,15.476190476190476,True
-W5 trips per day and origin (d5),1097,2.0,1.0027347310847767,True
